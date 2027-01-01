@@ -10,3 +10,4 @@ This file is auto-updated by `cz bump`.
 ### Added
 
 - Add a reusable ESPHome debug package for heap, loop, CPU, device, and reset diagnostics, with a sanitized consumer example.
+- Add pre-commit and ESPHome configuration/compile validation in GitHub Actions.
