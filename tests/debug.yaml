@@ -8,5 +8,7 @@ esp32:
 
 logger:
 
+invalid_package_key: true
+
 packages:
   diagnostics: !include ../packages/diagnostics/debug.yaml
