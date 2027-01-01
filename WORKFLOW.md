@@ -58,4 +58,3 @@ For questions, analysis, code reviews, and other tasks that do not require repos
 If a requested change cannot reasonably be represented in `CHANGELOG.md`, document the reason rather than adding a meaningless entry.
 
 These rules are the default workflow. Follow them even when an individual task prompt does not explicitly mention Git workflow or changelog updates.
-

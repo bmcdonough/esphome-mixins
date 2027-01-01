@@ -183,4 +183,3 @@ Do not modify the default branch directly. Preserve unrelated user changes.
 If `WORKFLOW.md` cannot be found or read, do not silently ignore these requirements. Follow the rules stated above and report the missing workflow file.
 
 Before finishing a task, confirm that all applicable workflow requirements have been completed.
-
