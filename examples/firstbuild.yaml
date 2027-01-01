@@ -1,0 +1,12 @@
+substitutions:
+  mixins_ref: feat/issue-1-debug-package
+  mixins_refresh: always
+  debug_update_interval: 60s
+
+packages:
+  diagnostics:
+    url: https://github.com/bmcdonough/esphome-mixins
+    ref: ${mixins_ref}
+    refresh: ${mixins_refresh}
+    files:
+      - packages/diagnostics/debug.yaml
