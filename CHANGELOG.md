@@ -2,10 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
-Versioning follows [CalVer](https://calver.org/) (`YYYY.MM.MICRO`).
-This file is auto-updated by `cz bump`.
+Versioning follows [CalVer](https://calver.org/) (`YYYY.MM.MICRO`). Release
+versions and notes are prepared manually in pull requests and tagged from the
+merged `main` commit.
 
 ## [Unreleased]
+
+## v2027.1.0 (2027-01-01)
 
 ### Added
 

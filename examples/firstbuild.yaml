@@ -1,6 +1,7 @@
 substitutions:
-  mixins_ref: feat/issue-1-debug-package
-  mixins_refresh: always
+  mixins_ref: v2027.1.0
+  # For branch testing, use a branch ref and set mixins_refresh to always.
+  mixins_refresh: 1d
   debug_update_interval: 60s
 
 packages:

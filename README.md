@@ -1,146 +1,89 @@
-# python-project-template
+# ESPHome Mixins
 
-A reusable Python project template with pre-commit hooks, linting, type
-checking, secrets detection, conventional commits, CalVer versioning, and
-auto-generated changelogs.
+Reusable ESPHome YAML packages for device configurations. Packages are loaded
+from this repository with ESPHome's remote-package support; this repository is
+not a Python library.
 
-## What's included
+## Packages
 
-| Concern | Tool | Config |
-|---|---|---|
-| Code formatting | black + isort | `pyproject.toml` |
-| Linting | flake8 + flake8-bugbear | `.flake8` |
-| Type checking | mypy | `pyproject.toml` |
-| Secrets detection | detect-secrets | `.secrets.baseline` |
-| Git hook enforcement | pre-commit | `.pre-commit-config.yaml` |
-| Commit message format | commitizen | `pyproject.toml` |
-| Versioning | CalVer `YYYY.MM.MICRO` | `pyproject.toml` |
-| Changelog | commitizen auto-generation | `CHANGELOG.md` |
+| Package | Purpose |
+|---|---|
+| [`packages/diagnostics/debug.yaml`](packages/diagnostics/debug.yaml) | Heap, loop, CPU, device, and reset diagnostics using ESPHome's `debug` component. |
 
-## Using this template
+The debug package exposes these entities:
 
-### 1. Create a new repo from the template
+| Entity | ESPHome type |
+|---|---|
+| Heap Free | Sensor |
+| Heap Max Block | Sensor |
+| Heap Min Free | Sensor |
+| Heap Fragmentation | Sensor |
+| Loop Time | Sensor |
+| CPU Frequency | Sensor |
+| Device Info | Text sensor |
+| Reset Reason | Text sensor |
 
-On GitHub, click **"Use this template"** > **"Create a new repository"**.
-Clone your new repo locally.
+`debug_update_interval` controls the debug component's update interval and
+defaults to `60s`. Override it in the consuming device configuration when a
+different cadence is needed.
 
-### 2. Update project metadata
+## Use a package
 
-Edit `pyproject.toml` and set the project name, description, and initial
-version for today's date:
+The example [`examples/firstbuild.yaml`](examples/firstbuild.yaml) shows a
+complete remote-package reference. For a released version, pin `mixins_ref` to
+the release tag and use a bounded refresh interval:
 
-```toml
-[tool.commitizen]
-version = "YYYY.MM.0"   # e.g. 2026.3.0
+```yaml
+substitutions:
+  mixins_ref: v2027.1.0
+  mixins_refresh: 1d
+  debug_update_interval: 60s
+
+packages:
+  diagnostics:
+    url: https://github.com/bmcdonough/esphome-mixins
+    ref: ${mixins_ref}
+    refresh: ${mixins_refresh}
+    files:
+      - packages/diagnostics/debug.yaml
 ```
 
-### 3. Set up the virtual environment
+For branch testing, set `mixins_ref` to a branch such as `main` and
+`mixins_refresh` to `always` so ESPHome fetches changes on each configuration
+load. Use a release tag and a normal refresh interval for deployed devices.
+
+Keep device-specific integrations and secrets in the consuming configuration.
+Do not put `!secret` references in remote package files: those files are fetched
+independently and should not depend on secrets defined by a consumer.
+
+## Validate
+
+The CI checks use Python 3.12 and ESPHome 2026.12.2. The compile harness
+targets a Seeed XIAO ESP32-C3 with ESP-IDF. Run the same checks locally:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
-```
-
-### 4. Install pre-commit hooks
-
-```bash
-pre-commit install --hook-type commit-msg
-```
-
-### 5. Generate the secrets baseline
-
-```bash
-detect-secrets scan > .secrets.baseline
-```
-
-### 6. Create the initial git tag
-
-Commitizen needs a tag anchoring the current version before it can compute
-future bumps:
-
-```bash
-git tag v$(python -c "
-import re, pathlib
-m = re.search(r'^version = \"(.+?)\"', pathlib.Path('pyproject.toml').read_text(), re.M)
-print(m.group(1))
-")
-```
-
-Or set it manually, e.g. `git tag v2026.3.0`.
-
-### 7. Verify everything works
-
-```bash
+python -m pip install -r requirements-dev.txt
 pre-commit run --all-files
-cz bump --dry-run
+
+python -m pip install esphome==2026.12.2
+esphome config tests/debug.yaml
+esphome compile tests/debug.yaml
 ```
 
-`pre-commit` should pass. `cz bump --dry-run` will report
-`[NO_COMMITS_TO_BUMP]` until you have at least one conventional commit — that
-is expected.
+## Release
 
-## Using the diagnostics package
-
-Add the package reference from [`examples/firstbuild.yaml`](examples/firstbuild.yaml)
-to an existing ESPHome device configuration. Set `mixins_ref` to the task branch
-while testing and use `mixins_refresh: always` so updates are fetched promptly.
-After the branch is merged and a release tag is available, pin `mixins_ref` to
-that tag and set `mixins_refresh: 1d`.
-
-The package provides heap free space, maximum heap block, minimum heap free
-space, heap fragmentation, loop time, CPU frequency, device info, and reset
-reason. `debug_update_interval` defaults to `60s` and can be overridden by the
-device configuration.
-
-ESPHome combines the package's `sensor:` and `text_sensor:` entries with lists
-already present in the device configuration. Keep device-specific integrations
-and secrets in that configuration; in particular, retain any `mqtt:` block
-required by the existing bridge component. Do not put `!secret` references in
-remote package files.
-
-## Day-to-day workflow
-
-### Committing
-
-Commit messages must follow [Conventional Commits](https://www.conventionalcommits.org/):
-
-```
-type(scope): description
-```
-
-Valid types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`
-
-The commitizen pre-commit hook enforces this on every commit. Examples:
-
-```
-feat(api): add channel listing endpoint
-fix(auth): handle expired tokens correctly
-docs(readme): update setup instructions
-```
-
-### Releasing a new version
+Prepare the version and changelog manually in a pull request. After that pull
+request is merged to `main`, its CI passes, and the owner approves the release,
+create the annotated release tag on the merged `main` commit and push only that
+tag:
 
 ```bash
-cz bump          # bumps version in pyproject.toml, updates CHANGELOG.md, creates git tag
-git push --follow-tags
+git fetch origin
+git tag -a v2027.1.0 origin/main -m "Release v2027.1.0"
+git push origin v2027.1.0
 ```
 
-To preview without making changes:
-
-```bash
-cz bump --dry-run
-```
-
-To regenerate the changelog without bumping the version:
-
-```bash
-cz changelog
-```
-
-## Code style
-
-- Follow PEP 8; enforced by `flake8` and `black`
-- Never hardcode secrets or credentials — use environment variables or a
-  `.env` file (already gitignored)
-- Store sensitive config in environment variables, not in source files
+Then create the GitHub release from the matching `CHANGELOG.md` section and
+include the tested ESPHome version and target. Do not use `cz bump` or
+`git push --follow-tags`: the version and written release notes are prepared in
+the pull request, and the tag must point to the merged `main` commit.
