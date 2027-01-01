@@ -8,6 +8,19 @@ merged `main` commit.
 
 ## [Unreleased]
 
+### Breaking
+
+- Remove `packages/diagnostics/debug.yaml`. Its entities now live in six packages (see Added). The `v2027.1.0` tag still includes it; consumers tracking `main` must list the new files in their `files:` and move to a release tag.
+
+### Added
+
+- Add `packages/diagnostics/hardware.yaml` for device info, chip model, board, manufacturer and model substitutions, chip features, base MAC, unique ID and CPU frequency.
+- Add `packages/diagnostics/storage.yaml` for flash size, app partition size, NVS entry counts and partition table.
+- Add `packages/diagnostics/firmware.yaml` for ESPHome and ESP-IDF versions, build time, config hash, firmware ELF SHA256 and running partition.
+- Add `packages/diagnostics/memory.yaml` for heap total, free, max block, minimum free and fragmentation.
+- Add `packages/diagnostics/additional.yaml` for loop time, uptime, internal temperature, reset reason and Bluetooth MAC.
+- Add `packages/diagnostics/network.yaml` for Wi-Fi signal, channel, IP, SSID, BSSID, MAC, DNS and power save mode.
+
 ## v2027.1.0 (2027-01-01)
 
 ### Added

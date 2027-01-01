@@ -1,0 +1,21 @@
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+  - platform: wifi_info
+    channel:
+      name: "WiFi Channel"
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"
+    ssid:
+      name: "SSID"
+    bssid:
+      name: "BSSID"
+    mac_address:
+      name: "WiFi MAC"
+    dns_address:
+      name: "DNS Address"
+    power_save_mode:
+      name: "WiFi Power Save Mode"

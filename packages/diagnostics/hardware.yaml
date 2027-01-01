@@ -1,0 +1,68 @@
+substitutions:
+  debug_update_interval: 60s
+  hw_manufacturer: "Unspecified"
+  hw_model: "Unspecified"
+
+esphome:
+  includes:
+    - <esp_chip_info.h>
+    - <esp_efuse.h>
+    - <esp_efuse_table.h>
+    - <esp_mac.h>
+
+debug:
+  update_interval: ${debug_update_interval}
+
+sensor:
+  - platform: debug
+    cpu_frequency:
+      name: "CPU Frequency"
+
+text_sensor:
+  - platform: debug
+    device:
+      name: "Device Info"
+  - platform: template
+    name: "Chip Model"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: 'return std::string(ESPHOME_VARIANT);'
+  - platform: template
+    name: "Board"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: 'return std::string(ESPHOME_BOARD);'
+  - platform: template
+    name: "Manufacturer"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: 'return std::string("${hw_manufacturer}");'
+  - platform: template
+    name: "Model"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: 'return std::string("${hw_model}");'
+  - platform: template
+    name: "Chip Features"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      esp_chip_info_t i;
+      esp_chip_info(&i);
+      return str_sprintf("rev %u.%u, %u cores, features 0x%" PRIx32, i.revision / 100, i.revision % 100, i.cores, i.features);
+  - platform: template
+    name: "Base MAC"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      uint8_t m[6];
+      esp_efuse_mac_get_default(m);
+      return str_sprintf("%02X:%02X:%02X:%02X:%02X:%02X", m[0], m[1], m[2], m[3], m[4], m[5]);
+  - platform: template
+    name: "Chip Unique ID"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      uint8_t id[16] = {0};
+      if (esp_efuse_read_field_blob(ESP_EFUSE_OPTIONAL_UNIQUE_ID, id, 128) != ESP_OK) return std::string("unavailable");
+      return format_hex(id, 16);
