@@ -1,0 +1,31 @@
+substitutions:
+  debug_update_interval: 60s
+
+esphome:
+  includes:
+    - <esp_mac.h>
+
+debug:
+  update_interval: ${debug_update_interval}
+
+sensor:
+  - platform: debug
+    loop_time:
+      name: "Loop Time"
+  - platform: uptime
+    name: "Uptime"
+  - platform: internal_temperature
+    name: "Internal Temperature"
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: "Reset Reason"
+  - platform: template
+    name: "Bluetooth MAC"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      uint8_t m[6];
+      if (esp_read_mac(m, ESP_MAC_BT) != ESP_OK) return std::string("unavailable");
+      return str_sprintf("%02X:%02X:%02X:%02X:%02X:%02X", m[0], m[1], m[2], m[3], m[4], m[5]);

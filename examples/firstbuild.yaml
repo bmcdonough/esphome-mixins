@@ -1,8 +1,10 @@
 substitutions:
-  mixins_ref: v2027.1.0
+  mixins_ref: v2027.1.1
   # For branch testing, use a branch ref and set mixins_refresh to always.
   mixins_refresh: 1d
   debug_update_interval: 60s
+  hw_manufacturer: "Unspecified"
+  hw_model: "Unspecified"
 
 packages:
   diagnostics:
@@ -10,4 +12,9 @@ packages:
     ref: ${mixins_ref}
     refresh: ${mixins_refresh}
     files:
-      - packages/diagnostics/debug.yaml
+      - packages/diagnostics/hardware.yaml
+      - packages/diagnostics/storage.yaml
+      - packages/diagnostics/firmware.yaml
+      - packages/diagnostics/memory.yaml
+      - packages/diagnostics/additional.yaml
+      - packages/diagnostics/network.yaml

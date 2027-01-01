@@ -1,0 +1,40 @@
+esphome:
+  includes:
+    - <esp_app_desc.h>
+    - <esp_idf_version.h>
+    - <esp_ota_ops.h>
+
+text_sensor:
+  - platform: version
+    name: "ESPHome Version"
+  - platform: template
+    name: "ESP-IDF Version"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: 'return std::string(esp_get_idf_version());'
+  - platform: template
+    name: "Build Time"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      char b[Application::BUILD_TIME_STR_SIZE];
+      App.get_build_time_string(b);
+      return std::string(b);
+  - platform: template
+    name: "Config Hash"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: 'return str_sprintf("%08" PRIx32, App.get_config_hash());'
+  - platform: template
+    name: "Firmware ELF SHA256"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      char b[17];
+      esp_app_get_elf_sha256(b, sizeof(b));
+      return std::string(b);
+  - platform: template
+    name: "Running Partition"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: 'return std::string(esp_ota_get_running_partition()->label);'

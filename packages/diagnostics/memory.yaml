@@ -1,6 +1,10 @@
 substitutions:
   debug_update_interval: 60s
 
+esphome:
+  includes:
+    - <esp_heap_caps.h>
+
 debug:
   update_interval: ${debug_update_interval}
 
@@ -14,14 +18,9 @@ sensor:
       name: "Heap Min Free"
     fragmentation:
       name: "Heap Fragmentation"
-    loop_time:
-      name: "Loop Time"
-    cpu_frequency:
-      name: "CPU Frequency"
-
-text_sensor:
-  - platform: debug
-    device:
-      name: "Device Info"
-    reset_reason:
-      name: "Reset Reason"
+  - platform: template
+    name: "Heap Total"
+    unit_of_measurement: B
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    lambda: 'return heap_caps_get_total_size(MALLOC_CAP_INTERNAL);'
