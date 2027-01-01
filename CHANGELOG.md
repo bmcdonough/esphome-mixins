@@ -8,6 +8,8 @@ merged `main` commit.
 
 ## [Unreleased]
 
+## v2027.1.1 (2027-01-01)
+
 ### Breaking
 
 - Remove `packages/diagnostics/debug.yaml`. Its entities now live in six packages (see Added). The `v2027.1.0` tag still includes it; consumers tracking `main` must list the new files in their `files:` and move to a release tag.
