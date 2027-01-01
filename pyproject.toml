@@ -14,7 +14,7 @@ ignore_missing_imports = true
 [tool.commitizen]
 name = "cz_conventional_commits"
 version_scheme = "pep440"  # YYYY.MM.MICRO — valid PEP 440 CalVer
-version = "2027.1.0"
+version = "2027.1.1"
 version_files = ["pyproject.toml:^version"]
 tag_format = "v$version"
 update_changelog_on_bump = true
