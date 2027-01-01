@@ -80,6 +80,25 @@ cz bump --dry-run
 `[NO_COMMITS_TO_BUMP]` until you have at least one conventional commit — that
 is expected.
 
+## Using the diagnostics package
+
+Add the package reference from [`examples/firstbuild.yaml`](examples/firstbuild.yaml)
+to an existing ESPHome device configuration. Set `mixins_ref` to the task branch
+while testing and use `mixins_refresh: always` so updates are fetched promptly.
+After the branch is merged and a release tag is available, pin `mixins_ref` to
+that tag and set `mixins_refresh: 1d`.
+
+The package provides heap free space, maximum heap block, minimum heap free
+space, heap fragmentation, loop time, CPU frequency, device info, and reset
+reason. `debug_update_interval` defaults to `60s` and can be overridden by the
+device configuration.
+
+ESPHome combines the package's `sensor:` and `text_sensor:` entries with lists
+already present in the device configuration. Keep device-specific integrations
+and secrets in that configuration; in particular, retain any `mqtt:` block
+required by the existing bridge component. Do not put `!secret` references in
+remote package files.
+
 ## Day-to-day workflow
 
 ### Committing
