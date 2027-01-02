@@ -38,3 +38,16 @@ text_sensor:
     entity_category: diagnostic
     update_interval: 60s
     lambda: 'return std::string(esp_ota_get_running_partition()->label);'
+
+sensor:
+  - platform: template
+    name: "Running Partition Slot"
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: |-
+      switch (esp_ota_get_running_partition()->subtype) {
+        case ESP_PARTITION_SUBTYPE_APP_OTA_0: return 0;
+        case ESP_PARTITION_SUBTYPE_APP_OTA_1: return 1;
+        default: return {};
+      }
