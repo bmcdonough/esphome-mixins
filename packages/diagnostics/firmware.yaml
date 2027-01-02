@@ -10,12 +10,12 @@ text_sensor:
   - platform: template
     name: "ESP-IDF Version"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: 'return std::string(esp_get_idf_version());'
   - platform: template
     name: "Build Time"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: |-
       char b[Application::BUILD_TIME_STR_SIZE];
       App.get_build_time_string(b);
@@ -23,12 +23,12 @@ text_sensor:
   - platform: template
     name: "Config Hash"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: 'return str_sprintf("%08" PRIx32, App.get_config_hash());'
   - platform: template
     name: "Firmware ELF SHA256"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: |-
       char b[17];
       esp_app_get_elf_sha256(b, sizeof(b));
@@ -36,7 +36,7 @@ text_sensor:
   - platform: template
     name: "Running Partition"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: 'return std::string(esp_ota_get_running_partition()->label);'
 
 sensor:
@@ -44,7 +44,7 @@ sensor:
     name: "Running Partition Slot"
     entity_category: diagnostic
     accuracy_decimals: 0
-    update_interval: 60s
+    update_interval: 1h
     lambda: |-
       switch (esp_ota_get_running_partition()->subtype) {
         case ESP_PARTITION_SUBTYPE_APP_OTA_0: return 0;

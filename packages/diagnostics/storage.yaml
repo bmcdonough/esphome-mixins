@@ -11,6 +11,7 @@ sensor:
     unit_of_measurement: B
     accuracy_decimals: 0
     entity_category: diagnostic
+    update_interval: 1h
     lambda: |-
       uint32_t s = 0;
       if (esp_flash_get_size(nullptr, &s) != ESP_OK) return {};
@@ -20,6 +21,7 @@ sensor:
     unit_of_measurement: B
     accuracy_decimals: 0
     entity_category: diagnostic
+    update_interval: 1h
     lambda: 'return esp_ota_get_running_partition()->size;'
   - platform: template
     name: "NVS Used Entries"
@@ -42,7 +44,7 @@ text_sensor:
   - platform: template
     name: "Partition Table"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: |-
       std::string out;
       auto it = esp_partition_find(ESP_PARTITION_TYPE_ANY, ESP_PARTITION_SUBTYPE_ANY, nullptr);

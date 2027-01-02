@@ -25,27 +25,27 @@ text_sensor:
   - platform: template
     name: "Chip Model"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: 'return std::string(ESPHOME_VARIANT);'
   - platform: template
     name: "Board"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: 'return std::string(ESPHOME_BOARD);'
   - platform: template
     name: "Manufacturer"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: 'return std::string("${hw_manufacturer}");'
   - platform: template
     name: "Model"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: 'return std::string("${hw_model}");'
   - platform: template
     name: "Chip Features"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: |-
       esp_chip_info_t i;
       esp_chip_info(&i);
@@ -53,7 +53,7 @@ text_sensor:
   - platform: template
     name: "Base MAC"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: |-
       uint8_t m[6];
       esp_efuse_mac_get_default(m);
@@ -61,7 +61,7 @@ text_sensor:
   - platform: template
     name: "Chip Unique ID"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: |-
       uint8_t id[16] = {0};
       if (esp_efuse_read_field_blob(ESP_EFUSE_OPTIONAL_UNIQUE_ID, id, 128) != ESP_OK) return std::string("unavailable");
