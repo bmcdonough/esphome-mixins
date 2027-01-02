@@ -10,7 +10,7 @@ not a Python library.
 |---|---|
 | [`packages/diagnostics/hardware.yaml`](packages/diagnostics/hardware.yaml) | Device info, chip model and features, board, manufacturer and model, MAC and unique ID, CPU frequency. |
 | [`packages/diagnostics/storage.yaml`](packages/diagnostics/storage.yaml) | Internal flash size, app partition size, NVS entry counts, partition table. |
-| [`packages/diagnostics/firmware.yaml`](packages/diagnostics/firmware.yaml) | ESPHome and ESP-IDF versions, build time, config hash, firmware ELF SHA256, running partition. |
+| [`packages/diagnostics/firmware.yaml`](packages/diagnostics/firmware.yaml) | ESPHome and ESP-IDF versions, build time, config hash, firmware ELF SHA256, running partition label and slot number. |
 | [`packages/diagnostics/memory.yaml`](packages/diagnostics/memory.yaml) | Heap total, free, largest free block, minimum free and fragmentation. |
 | [`packages/diagnostics/additional.yaml`](packages/diagnostics/additional.yaml) | Loop time, uptime, internal temperature, reset reason, Bluetooth MAC. |
 | [`packages/diagnostics/network.yaml`](packages/diagnostics/network.yaml) | Wi-Fi signal and channel, IP address, SSID, BSSID, Wi-Fi MAC, DNS address, power save mode. |
@@ -62,6 +62,11 @@ All entities are `diagnostic` where the package sets `entity_category`
 | Config Hash | Text sensor |
 | Firmware ELF SHA256 | Text sensor |
 | Running Partition | Text sensor |
+| Running Partition Slot | Sensor |
+
+**Running Partition Slot** reports the running app partition by its subtype:
+`ota_0` is `0` and `ota_1` is `1`. For any other subtype (for example `factory`
+or `test`) no value is published, so the state stays unknown.
 
 **`memory.yaml`**
 

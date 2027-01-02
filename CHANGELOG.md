@@ -8,6 +8,10 @@ merged `main` commit.
 
 ## [Unreleased]
 
+### Added
+
+- Add a `Running Partition Slot` sensor to `packages/diagnostics/firmware.yaml`. It reports `0` when running from `ota_0` and `1` from `ota_1`, and stays unknown for other app partition subtypes. The `Running Partition` text sensor is unchanged.
+
 ## v2027.1.1 (2027-01-01)
 
 ### Breaking
