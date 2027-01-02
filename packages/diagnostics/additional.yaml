@@ -4,6 +4,8 @@ substitutions:
 esphome:
   includes:
     - <esp_mac.h>
+    - <esp_ota_ops.h>
+    - <esp_sleep.h>
 
 debug:
   update_interval: ${debug_update_interval}
@@ -16,6 +18,12 @@ sensor:
     name: "Uptime"
   - platform: internal_temperature
     name: "Internal Temperature"
+  - platform: template
+    name: "Task Count"
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: 'return uxTaskGetNumberOfTasks();'
 
 text_sensor:
   - platform: debug
@@ -29,3 +37,55 @@ text_sensor:
       uint8_t m[6];
       if (esp_read_mac(m, ESP_MAC_BT) != ESP_OK) return std::string("unavailable");
       return str_sprintf("%02X:%02X:%02X:%02X:%02X:%02X", m[0], m[1], m[2], m[3], m[4], m[5]);
+  - platform: template
+    name: "OTA Image State"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      esp_ota_img_states_t state;
+      esp_err_t err = esp_ota_get_state_partition(esp_ota_get_running_partition(), &state);
+      if (err == ESP_ERR_NOT_SUPPORTED) return std::string("Not supported");
+      if (err != ESP_OK) return std::string("Unknown");
+      switch (state) {
+        case ESP_OTA_IMG_NEW: return std::string("New");
+        case ESP_OTA_IMG_PENDING_VERIFY: return std::string("Pending verify");
+        case ESP_OTA_IMG_VALID: return std::string("Valid");
+        case ESP_OTA_IMG_INVALID: return std::string("Invalid");
+        case ESP_OTA_IMG_ABORTED: return std::string("Aborted");
+        case ESP_OTA_IMG_UNDEFINED: return std::string("Undefined");
+        default: return std::string("Unknown");
+      }
+  - platform: template
+    name: "Wakeup Cause"
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: |-
+      uint32_t causes = esp_sleep_get_wakeup_causes() & ~(1UL << ESP_SLEEP_WAKEUP_UNDEFINED);
+      if (causes == 0) return std::string("Not from sleep");
+      std::string out;
+      auto add = [&](int bit, const char *name) {
+        if ((causes & (1UL << bit)) == 0) return;
+        if (!out.empty()) out += ", ";
+        out += name;
+      };
+      add(ESP_SLEEP_WAKEUP_EXT0, "EXT0");
+      add(ESP_SLEEP_WAKEUP_EXT1, "EXT1");
+      add(ESP_SLEEP_WAKEUP_TIMER, "Timer");
+      add(ESP_SLEEP_WAKEUP_TOUCHPAD, "Touchpad");
+      add(ESP_SLEEP_WAKEUP_ULP, "ULP");
+      add(ESP_SLEEP_WAKEUP_GPIO, "GPIO");
+      add(ESP_SLEEP_WAKEUP_WIFI, "WiFi");
+      add(ESP_SLEEP_WAKEUP_COCPU, "Coprocessor");
+      add(ESP_SLEEP_WAKEUP_COCPU_TRAP_TRIG, "Coprocessor crash");
+      add(ESP_SLEEP_WAKEUP_BT, "Bluetooth");
+      add(ESP_SLEEP_WAKEUP_VAD, "Voice activity");
+      add(ESP_SLEEP_WAKEUP_VBAT_UNDER_VOLT, "VBAT under voltage");
+      add(ESP_SLEEP_WAKEUP_USB, "USB");
+      // The number of UART causes differs per chip; they all sit between UART0 and WIFI.
+      for (int bit = ESP_SLEEP_WAKEUP_UART0; bit < ESP_SLEEP_WAKEUP_WIFI; bit++) add(bit, "UART");
+      return out.empty() ? std::string("Unknown") : out;
+
+binary_sensor:
+  - platform: status
+    name: "Status"
+    entity_category: diagnostic

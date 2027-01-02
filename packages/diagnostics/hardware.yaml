@@ -9,6 +9,8 @@ esphome:
     - <esp_efuse.h>
     - <esp_efuse_table.h>
     - <esp_mac.h>
+    - <esp_clk_tree.h>
+    - <esp_secure_boot.h>
 
 debug:
   update_interval: ${debug_update_interval}
@@ -17,6 +19,22 @@ sensor:
   - platform: debug
     cpu_frequency:
       name: "CPU Frequency"
+  - platform: template
+    name: "Crystal Frequency"
+    unit_of_measurement: MHz
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: |-
+      uint32_t hz = 0;
+      if (esp_clk_tree_src_get_freq_hz(SOC_MOD_CLK_XTAL, ESP_CLK_TREE_SRC_FREQ_PRECISION_CACHED, &hz) != ESP_OK) return {};
+      return hz / 1000000.0f;
+  - platform: template
+    name: "Chip Package Version"
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: 'return esp_efuse_get_pkg_ver();'
 
 text_sensor:
   - platform: debug
@@ -66,3 +84,13 @@ text_sensor:
       uint8_t id[16] = {0};
       if (esp_efuse_read_field_blob(ESP_EFUSE_OPTIONAL_UNIQUE_ID, id, 128) != ESP_OK) return std::string("unavailable");
       return format_hex(id, 16);
+
+binary_sensor:
+  - platform: template
+    name: "Flash Encryption"
+    entity_category: diagnostic
+    lambda: 'return esp_efuse_is_flash_encryption_enabled();'
+  - platform: template
+    name: "Secure Boot"
+    entity_category: diagnostic
+    lambda: 'return esp_secure_boot_enabled();'

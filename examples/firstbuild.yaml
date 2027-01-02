@@ -18,3 +18,5 @@ packages:
       - packages/diagnostics/memory.yaml
       - packages/diagnostics/additional.yaml
       - packages/diagnostics/network.yaml
+      # Not in v2027.1.1. Enable with the next release or a branch ref.
+      # - packages/diagnostics/psram.yaml

@@ -1,0 +1,27 @@
+esphome:
+  name: ci-diagnostics-psram
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+
+psram:
+  mode: quad
+
+logger:
+
+api:
+
+wifi:
+  ssid: "ci-ssid"
+  password: "ci-password"  # pragma: allowlist secret
+
+packages:
+  hardware: !include ../packages/diagnostics/hardware.yaml
+  storage: !include ../packages/diagnostics/storage.yaml
+  firmware: !include ../packages/diagnostics/firmware.yaml
+  memory: !include ../packages/diagnostics/memory.yaml
+  additional: !include ../packages/diagnostics/additional.yaml
+  network: !include ../packages/diagnostics/network.yaml
+  psram: !include ../packages/diagnostics/psram.yaml

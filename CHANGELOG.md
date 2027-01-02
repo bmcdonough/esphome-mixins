@@ -11,6 +11,11 @@ merged `main` commit.
 ### Added
 
 - Add a `Running Partition Slot` sensor to `packages/diagnostics/firmware.yaml`. It reports `0` when running from `ota_0` and `1` from `ota_1`, and stays unknown for other app partition subtypes. The `Running Partition` text sensor is unchanged.
+- Add `packages/diagnostics/psram.yaml` with PSRAM status, availability, size, free, max block and minimum free. It is safe on chips without PSRAM; `psram:` stays in the device configuration.
+- Add flash chip ID, physical size, unique ID, and mode and speed to `storage.yaml`.
+- Add crystal frequency, chip package version, flash encryption and secure boot to `hardware.yaml`.
+- Add WiFi signal percent, PHY mode, TX power, country code, gateway address and subnet mask to `network.yaml`.
+- Add status, OTA image state, wakeup cause and task count to `additional.yaml`. A device that already defines a `Status` binary sensor must remove its own copy.
 
 ### Changed
 
