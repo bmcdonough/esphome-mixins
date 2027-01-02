@@ -21,3 +21,4 @@ packages:
   memory: !include ../packages/diagnostics/memory.yaml
   additional: !include ../packages/diagnostics/additional.yaml
   network: !include ../packages/diagnostics/network.yaml
+  psram: !include ../packages/diagnostics/psram.yaml

@@ -1,0 +1,63 @@
+esphome:
+  includes:
+    - <esp_heap_caps.h>
+    - <soc/soc_caps.h>
+
+binary_sensor:
+  - platform: template
+    name: "PSRAM Available"
+    entity_category: diagnostic
+    lambda: 'return heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0;'
+
+text_sensor:
+  - platform: template
+    name: "PSRAM Status"
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: |-
+      #if !defined(SOC_SPIRAM_SUPPORTED)
+        return std::string("Not supported");
+      #elif !defined(USE_PSRAM)
+        return std::string("Not configured");
+      #else
+        return std::string(heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0 ? "Ready" : "Not detected");
+      #endif
+
+sensor:
+  - platform: template
+    name: "PSRAM Size"
+    unit_of_measurement: B
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: |-
+      size_t s = heap_caps_get_total_size(MALLOC_CAP_SPIRAM);
+      if (s == 0) return NAN;
+      return s;
+  - platform: template
+    name: "PSRAM Free"
+    unit_of_measurement: B
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (heap_caps_get_total_size(MALLOC_CAP_SPIRAM) == 0) return NAN;
+      return heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+  - platform: template
+    name: "PSRAM Max Block"
+    unit_of_measurement: B
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (heap_caps_get_total_size(MALLOC_CAP_SPIRAM) == 0) return NAN;
+      return heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM);
+  - platform: template
+    name: "PSRAM Min Free"
+    unit_of_measurement: B
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (heap_caps_get_total_size(MALLOC_CAP_SPIRAM) == 0) return NAN;
+      return heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM);

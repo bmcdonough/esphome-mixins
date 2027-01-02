@@ -39,6 +39,16 @@ sensor:
       nvs_stats_t s;
       if (nvs_get_stats(nullptr, &s) != ESP_OK) return {};
       return s.free_entries;
+  - platform: template
+    name: "Flash Physical Size"
+    unit_of_measurement: B
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: |-
+      uint32_t s = 0;
+      if (esp_flash_get_physical_size(nullptr, &s) != ESP_OK) return {};
+      return s;
 
 text_sensor:
   - platform: template
@@ -53,3 +63,26 @@ text_sensor:
         out += str_sprintf("%s:%" PRIu32 "K ", p->label, p->size / 1024);
       }
       return out;
+  - platform: template
+    name: "Flash Chip ID"
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: |-
+      uint32_t id = 0;
+      if (esp_flash_read_id(nullptr, &id) != ESP_OK) return std::string("Unknown");
+      return str_sprintf("%06" PRIX32, id);
+  - platform: template
+    name: "Flash Unique ID"
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: |-
+      uint64_t id = 0;
+      esp_err_t err = esp_flash_read_unique_chip_id(nullptr, &id);
+      if (err == ESP_ERR_NOT_SUPPORTED) return std::string("Not supported");
+      if (err != ESP_OK) return std::string("Unknown");
+      return str_sprintf("%016" PRIX64, id);
+  - platform: template
+    name: "Flash Mode and Speed"
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: 'return std::string(CONFIG_ESPTOOLPY_FLASHMODE " " CONFIG_ESPTOOLPY_FLASHFREQ);'

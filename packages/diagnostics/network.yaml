@@ -1,9 +1,35 @@
+esphome:
+  includes:
+    - <esp_wifi.h>
+    - <esp_netif.h>
+
 sensor:
   - platform: wifi_signal
     name: "WiFi Signal"
+    id: diagnostics_wifi_signal
   - platform: wifi_info
     channel:
       name: "WiFi Channel"
+  - platform: template
+    name: "WiFi Signal Percent"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      float dbm = id(diagnostics_wifi_signal).state;
+      if (!wifi::global_wifi_component->is_connected() || std::isnan(dbm)) return NAN;
+      return clamp(2.0f * (dbm + 100.0f), 0.0f, 100.0f);
+  - platform: template
+    name: "WiFi TX Power"
+    unit_of_measurement: dBm
+    accuracy_decimals: 2
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      int8_t power = 0;
+      if (esp_wifi_get_max_tx_power(&power) != ESP_OK) return NAN;
+      return power / 4.0f;
 
 text_sensor:
   - platform: wifi_info
@@ -19,3 +45,49 @@ text_sensor:
       name: "DNS Address"
     power_save_mode:
       name: "WiFi Power Save Mode"
+  - platform: template
+    name: "WiFi PHY Mode"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      wifi_phy_mode_t mode;
+      if (esp_wifi_sta_get_negotiated_phymode(&mode) != ESP_OK) return std::string("Not connected");
+      switch (mode) {
+        case WIFI_PHY_MODE_LR: return std::string("LR");
+        case WIFI_PHY_MODE_11B: return std::string("11b");
+        case WIFI_PHY_MODE_11G: return std::string("11g");
+        case WIFI_PHY_MODE_11A: return std::string("11a");
+        case WIFI_PHY_MODE_HT20: return std::string("HT20");
+        case WIFI_PHY_MODE_HT40: return std::string("HT40");
+        case WIFI_PHY_MODE_HE20: return std::string("HE20");
+        case WIFI_PHY_MODE_VHT20: return std::string("VHT20");
+        default: return std::string("Unknown");
+      }
+  - platform: template
+    name: "WiFi Country Code"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      char cc[3] = {0};
+      if (esp_wifi_get_country_code(cc) != ESP_OK || cc[0] == 0) return std::string("Unknown");
+      return std::string(cc, strnlen(cc, 2));
+  - platform: template
+    name: "Gateway Address"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      esp_netif_ip_info_t info;
+      auto netif = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");
+      if (netif == nullptr || esp_netif_get_ip_info(netif, &info) != ESP_OK || info.ip.addr == 0)
+        return std::string("Not connected");
+      return str_sprintf(IPSTR, IP2STR(&info.gw));
+  - platform: template
+    name: "Subnet Mask"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      esp_netif_ip_info_t info;
+      auto netif = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");
+      if (netif == nullptr || esp_netif_get_ip_info(netif, &info) != ESP_OK || info.ip.addr == 0)
+        return std::string("Not connected");
+      return str_sprintf(IPSTR, IP2STR(&info.netmask));
