@@ -24,7 +24,7 @@ text_sensor:
   - platform: template
     name: "Bluetooth MAC"
     entity_category: diagnostic
-    update_interval: 60s
+    update_interval: 1h
     lambda: |-
       uint8_t m[6];
       if (esp_read_mac(m, ESP_MAC_BT) != ESP_OK) return std::string("unavailable");

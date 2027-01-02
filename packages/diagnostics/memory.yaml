@@ -23,4 +23,5 @@ sensor:
     unit_of_measurement: B
     accuracy_decimals: 0
     entity_category: diagnostic
+    update_interval: 1h
     lambda: 'return heap_caps_get_total_size(MALLOC_CAP_INTERNAL);'
